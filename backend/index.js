@@ -18,8 +18,11 @@ console.log(`Web server started and running at http://localhost:${portNumber}`);
 const db_name = "madmeme";
 const coll_name = "memes";
 
+// Prod sets MONGO_URI (an Atlas `mongodb+srv://` string). Local dev builds one from host / port.
 let mongoUri = "";
-if (process.env.MONGO_USERNAME && process.env.MONGO_PASSWORD) {
+if (process.env.MONGO_URI) {
+  mongoUri = process.env.MONGO_URI;
+} else if (process.env.MONGO_USERNAME && process.env.MONGO_PASSWORD) {
   mongoUri = `mongodb://${process.env.MONGO_USERNAME}:${process.env.MONGO_PASSWORD}@${process.env.MONGO_HOST}:${process.env.MONGO_PORT}`;
 } else {
   mongoUri = `mongodb://${process.env.MONGO_HOST}:${process.env.MONGO_PORT}`;
