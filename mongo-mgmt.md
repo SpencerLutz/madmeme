@@ -1,24 +1,25 @@
-## Updating the cluster mongo instance
+## Database
 
-1. Back up the cluster database:
+Prod uses the shared MongoDB Atlas cluster (free tier) for the homelab, not a mongo inside the Kubernetes cluster. The
+app gets its connection string from the `mongo-atlas` secret (key `uri`) in the `app-madmeme` namespace. Its login can
+read and write only the `madmeme` database. Setup and admin details are in levilutz-core's SETUP.md ("Shared MongoDB
+(Atlas)").
 
-```bash
-kubectl exec --namespace=$KUBE_NS $KUBE_POD -- mongodump "mongodb://$USER:$PASSWORD@localhost:27017" --db madmeme --authenticationDatabase admin --gzip --archive > dump.gz
-```
+Local dev (`docker compose`) still runs its own mongo container.
 
-2. Bump `image.tag` in the relevant [values.yaml](charts/mongo/values.yaml) to the desired image version
+### Back up
 
-3. Bring the updated version from the subchart into the top-level chart
-
-```bash
-cd charts/madmeme
-helm dependency update
-```
-
-4. Push the changes to the main branch in Github, push a tag for the new build / deploy.
-
-5. (Optional) If data loss has occurred and restoration is necessary:
+From any machine with `mongodump` and the connection string:
 
 ```bash
-cat dump.gz | kubectl exec -i --namespace=$KUBE_NS $KUBE_POD -- mongorestore "mongodb://$USER:$PASSWORD@localhost:27017" --gzip --archive
+mongodump --uri "$MONGO_URI" --db madmeme --gzip --archive > madmeme-dump.gz
 ```
+
+### Restore
+
+```bash
+mongorestore --uri "$MONGO_URI" --nsInclude "madmeme.*" --gzip --archive < madmeme-dump.gz
+```
+
+Dumps of the `madmeme` database never include database logins (those live in Atlas), so restoring one can't change
+how the app authenticates.

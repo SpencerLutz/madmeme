@@ -39,16 +39,3 @@ readinessProbe:
 mongoUri:
   secretName: mongo-atlas
   secretKey: uri
-
-# The old in-cluster mongo. No longer used by the app; kept running as a fallback until the Atlas move is proven.
-mongo:
-  pvc:
-    size: 1Gi
-    storageClass: do-block-storage-retain
-  resources:
-    limits:
-      cpu: 100m
-      memory: 384Mi
-    requests:
-      cpu: 100m
-      memory: 384Mi
