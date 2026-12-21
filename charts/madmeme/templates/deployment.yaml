@@ -40,20 +40,11 @@ spec:
                 secretKeyRef:
                   key: imgFlipPassword
                   name: {{ include "madmeme.fullname" . }}
-            - name: MONGO_HOST
-              value: {{ template "mongo.dnsname" .Subcharts.mongo }}
-            - name: MONGO_USERNAME
+            - name: MONGO_URI
               valueFrom:
                 secretKeyRef:
-                  key: user
-                  name: {{ template "mongo.fullname" .Subcharts.mongo }}
-            - name: MONGO_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  key: password
-                  name: {{ template "mongo.fullname" .Subcharts.mongo }}
-            - name: MONGO_PORT
-              value: "27017"
+                  key: {{ .Values.mongoUri.secretKey }}
+                  name: {{ .Values.mongoUri.secretName }}
             - name: NODE_PORT
               value: "80"
           livenessProbe:

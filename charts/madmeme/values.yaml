@@ -35,6 +35,12 @@ readinessProbe:
     path: /ping
     port: http
 
+# Connection string for the shared MongoDB Atlas cluster. The secret is created by hand, not by this chart.
+mongoUri:
+  secretName: mongo-atlas
+  secretKey: uri
+
+# The old in-cluster mongo. No longer used by the app; kept running as a fallback until the Atlas move is proven.
 mongo:
   pvc:
     size: 1Gi
